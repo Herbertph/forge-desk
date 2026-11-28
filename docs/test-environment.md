@@ -3,49 +3,85 @@
 How the Unflaky team runs Forge Desk for testing. Keep this up to date: the
 next member reuses it and restarts it if it is down.
 
-## Latest verified setup
+**Last verified: 2026-11-28 by qa-manager, on `main` at `e8d5f4f` (v4.2.1).**
 
-- **Date:** 2026-11-28
-- **By:** qa-manager
-- **Host:** Windows (win32), Node.js ≥ 22, Docker Desktop available.
+## Quick facts
 
-### Install
+- Host: Windows (win32), Docker Desktop running (engine 29.0.1), Node.js 22.
+- **Git Bash on Windows rewrites `/...` arguments in `docker` commands. Always
+  prefix docker commands with `MSYS_NO_PATHCONV=1`.**
+- Host port `8080` is occupied by an unrelated process (PID 5052). **Do not
+  stop it** — the demo app runs on port **8081**.
 
-```sh
-npm ci
-```
-
-### Run (demo fixture — no network, no token needed)
+## 1. The demo app (running)
 
 ```sh
-npm run build
-FD_CONFIG=config.demo.yaml npm start
+MSYS_NO_PATHCONV=1 docker run -d --name forge-desk-demo -p 8081:8080 \
+  -e FD_CONFIG=/app/config.demo.yaml forge-desk:local
 ```
 
-- URL: <http://localhost:8080>
-- Health: `GET /healthz` → `{"status":"ok"}`
-- Demo data: `test/fixtures/demo.json` ("Acme demo roadmap", view id `demo`;
-  contains an intentional dependency cycle `acme/api#11 → #12 → #13` and a
-  dangling reference `acme/api#10 → #99`).
-- Stop: `Ctrl-C` in the terminal that owns the process (or kill the recorded
-  PID). Never stop processes the team did not start.
+- Image `forge-desk:local` is built from current `main` (`docker build -t
+  forge-desk:local .`); rebuild it after pulling new commits.
+- URL: <http://localhost:8081> — verified: `/healthz` → `{"status":"ok"}`,
+  `/api/views` → demo view, `/` → 200 HTML, `/api/views/demo/snapshot` → plan
+  with content hash, `/api/views/demo/export.md` → Markdown export.
+- Demo data: view `demo` ("Acme demo roadmap"), repos `acme/api` + `acme/web`,
+  23 open issues, 34 dependencies, 7 waves — including an intentional cycle
+  (`acme/api#11 → #12 → #13`) and a dangling reference (`acme/api#10 → #99`).
+- Restart: `docker rm -f forge-desk-demo` then the run command above.
+- The container maps host 8081 → container 8080; inside the container the app
+  listens on 8080 (default).
 
-### Ports
+## 2. The Vitest suite — run it in a Linux container, not on Windows
 
-- `8080` is the server default (`FD_PORT` / `PORT` env override if taken; pick
-  a free port, never Unflaky's own port 4646).
-
-### Checks
+The suite has POSIX-permission tests (chmod, uid, symlink, flock) that
+**cannot pass on Windows** (measured on this host: 2593 passed / 333 failed /
+14 skipped — every failure is a POSIX-semantics test; CI runs on
+ubuntu-latest). Run the suite in a Linux container:
 
 ```sh
-npm run typecheck
-npm test
-npm run format:check
+# one-time setup
+docker rm -f fd-test 2>/dev/null
+docker create --init --name fd-test node:22-alpine sleep infinity
+docker start fd-test
+tar -czf "$TEMP/fd-src.tgz" --exclude=node_modules --exclude=.git --exclude=dist .
+docker cp "$TEMP/fd-src.tgz" fd-test:/tmp/src.tgz
+
+# every run
+docker exec fd-test sh -c "apk add --no-cache git openssh-client util-linux >/dev/null 2>&1 \
+  && mkdir -p /workspace && cd /workspace && tar xzf /tmp/src.tgz \
+  && npm ci --no-audit --no-fund && npm test"
 ```
+
+Two container requirements discovered the hard way (both match the project's
+own Dockerfile and CI):
+
+1. **`util-linux` must be installed.** Alpine's BusyBox `flock` does not
+   support `--no-fork` / `--conflict-exit-code`, so every preference-lock test
+   fails with `unreadable` storage.
+2. **`--init` (or any zombie-reaping PID 1) is required.** Without it, the
+   release-checkout test that kills a hanging `ssh` sees the killed process as
+   an unreaped zombie and fails.
+
+Baseline with a correct container (2026-11-28): **2938–2939 of 2940 passing;
+0–2 load flakes per full run, each passing in isolation** (`preparation.test.ts`
+retry test and one `preferenceRoutes.test.ts` logging test were the flakes).
+
+## 3. Host-side commands (Windows, `npm ci` done)
+
+- `npm run typecheck` — verified, exit 0.
+- `npm run build` — for building `dist/` locally when needed.
+- `npm test` — **do not trust on Windows**: see §2 (POSIX failures are
+  environmental, not defects).
+- Restore host `node_modules` after any bind-mounted container run:
+  `npm ci` (a container `npm ci` through a Windows bind mount installs Linux
+  binaries that break host runs).
 
 ## Notes
 
 - No database, no data volume for planning: snapshots are in-memory and
   refetched after a restart.
 - `.env` files, compose overrides and port changes stay local and untracked.
-- Record any deviation from the commands above here before handing off.
+- Real GitHub/Gitea tokens are **not available** in this cycle; planning is
+  tested against the bundled fixture. Record any deviation from the commands
+  above here before handing off.
