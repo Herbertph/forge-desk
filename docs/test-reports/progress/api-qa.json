@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "planned": 14,
+  "done": 14,
+  "passed": 12,
+  "failed": 2,
+  "blocked": 0,
+  "label": "API cases done, 2 low-severity issues"
+}

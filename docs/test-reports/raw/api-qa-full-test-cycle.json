@@ -1,0 +1,204 @@
+{
+  "version": 1,
+  "member": "api-qa",
+  "cycle": "full-test-cycle",
+  "branch": "feature/full-test-cycle",
+  "date": "2026-11-28",
+  "environment": {
+    "demoApp": "http://localhost:8081 (container forge-desk-demo, image forge-desk:local)",
+    "extraInstances": [
+      "fd-api-auth :8082 (basic auth + preferences dir + webhook secret)",
+      "fd-api-big :8083 (212-project catalog, preferences volume)",
+      "fd-api-conflict :8084 (two views, conflicting priorityLabels)",
+      "fd-api-mock :8085 and fd-api-mock-pacing :8086 (mock Gitea on host :8090)"
+    ],
+    "notes": "docs/test-environment.md remains authoritative for the demo app; extra instances are described in docs/test-cases/api-qa-full-test-cycle.md"
+  },
+  "cases": [
+    {
+      "id": "A-01",
+      "title": "Health, settings, views list",
+      "result": "passed",
+      "checks": [
+        { "name": "GET /healthz no auth -> 200 {\"status\":\"ok\"}", "result": "passed" },
+        { "name": "GET /api/settings -> {refreshMinutes:5, version:4.2.1}", "result": "passed" },
+        { "name": "GET /api/views shape", "result": "passed" }
+      ],
+      "issues": []
+    },
+    {
+      "id": "A-02",
+      "title": "Views and snapshot schema vs docs/API.md",
+      "result": "passed",
+      "checks": [
+        { "name": "named-view snapshot schema and invariants", "result": "passed" },
+        { "name": "project snapshot schema", "result": "passed" },
+        { "name": "source snapshot schema", "result": "passed" }
+      ],
+      "issues": []
+    },
+    {
+      "id": "A-03",
+      "title": "ETag, conditional GET, refresh and cache headers",
+      "result": "failed",
+      "checks": [
+        { "name": "ETag equals quoted contentHash", "result": "passed" },
+        { "name": "If-None-Match exact/weak/* -> 304 with no body", "result": "passed" },
+        { "name": "stale If-None-Match -> 200", "result": "passed" },
+        { "name": "POST refresh refetches, old ETag still 304", "result": "passed" },
+        { "name": "every /api/ response Cache-Control: no-store", "result": "failed", "detail": "400 FST_ERR_BAD_URL for /api/views/%zz/snapshot has no Cache-Control header; all other responses checked carry no-store" }
+      ],
+      "issues": [3]
+    },
+    {
+      "id": "A-04",
+      "title": "Exports json/md/mmd/dot",
+      "result": "passed",
+      "checks": [
+        { "name": "status, content types, Content-Disposition, no ETag", "result": "passed" },
+        { "name": "wave numbering 0-based JSON, 1-based md/dot", "result": "passed" },
+        { "name": "DOT parses with Graphviz 9.0", "result": "passed" },
+        { "name": "Mermaid renders with mermaid-cli", "result": "passed" },
+        { "name": "project export filename, warnings, JSON is a Snapshot", "result": "passed" }
+      ],
+      "issues": []
+    },
+    {
+      "id": "A-05",
+      "title": "Project catalog and scope reads",
+      "result": "passed",
+      "checks": [
+        { "name": "catalog union/order/sorted distinct repos/policy shape", "result": "passed" },
+        { "name": "scope response and freshness shape, viewId conventions", "result": "passed" },
+        { "name": "unknown project/source 404 codes", "result": "passed" },
+        { "name": "policy conflict in catalog and 409 on scope routes", "result": "passed" }
+      ],
+      "issues": []
+    },
+    {
+      "id": "A-06",
+      "title": "Refresh POSTs, cache-first GETs and export revalidation",
+      "result": "passed",
+      "checks": [
+        { "name": "launch header and Origin protection (403 codes)", "result": "passed" },
+        { "name": "cache-first GET ignores refresh=1", "result": "passed" },
+        { "name": "scope exports honour refresh=1|true, ignore other values", "result": "passed" },
+        { "name": "20 concurrent refreshes coalesce without unbounded queue", "result": "passed" }
+      ],
+      "issues": []
+    },
+    {
+      "id": "A-07",
+      "title": "All-source sweeps",
+      "result": "passed",
+      "checks": [
+        { "name": "GET /api/refresh null before first sweep, stable afterwards", "result": "passed" },
+        { "name": "POST protection and documented SweepStatus fields", "result": "passed" },
+        { "name": "concurrent POSTs join one sweep id", "result": "passed" },
+        { "name": "pacing respected (6th start 59.8s later at 5 req/min)", "result": "passed" }
+      ],
+      "issues": []
+    },
+    {
+      "id": "A-08",
+      "title": "Webhooks",
+      "result": "failed",
+      "checks": [
+        { "name": "404 without configured secret", "result": "passed" },
+        { "name": "signature valid/invalid/missing, GitHub and Gitea/Forgejo headers", "result": "passed" },
+        { "name": "ping 200, unknown repo 202 [], invalid JSON 400", "result": "passed" },
+        { "name": "JSON only: other content types answer 415", "result": "failed", "detail": "text/plain body accepted with 202; text/html, application/octet-stream, application/vnd.api+json, missing content type correctly 415" },
+        { "name": "1 MiB limit (1048575 accepted, >1 MiB 413)", "result": "passed" },
+        { "name": "202 invalidated views, cache invalidation observable, no secret logged", "result": "passed" }
+      ],
+      "issues": [2]
+    },
+    {
+      "id": "A-09",
+      "title": "Authentication and session controls",
+      "result": "passed",
+      "checks": [
+        { "name": "login page, 401 API, browser redirect to login", "result": "passed" },
+        { "name": "form login 303 + cookie, wrong password 401", "result": "passed" },
+        { "name": "session username + CSRF token", "result": "passed" },
+        { "name": "logout 303 and old cookie rejected", "result": "passed" },
+        { "name": "cross-session CSRF, missing CSRF, foreign Origin, mixed credentials", "result": "passed" },
+        { "name": "login routes absent without a login configured", "result": "passed" }
+      ],
+      "issues": []
+    },
+    {
+      "id": "A-10",
+      "title": "Preferences CRUD",
+      "result": "passed",
+      "checks": [
+        { "name": "add/duplicate/uppercase/outside catalog", "result": "passed" },
+        { "name": "remembered project add/duplicate/outside catalog", "result": "passed" },
+        { "name": "delete, absent delete, DELETE with body", "result": "passed" },
+        { "name": "malformed inputs 400 without leakage", "result": "passed" },
+        { "name": "401 before login, Basic auth without session allowed", "result": "passed" },
+        { "name": "200-favorite cap with 409 favorites-limit", "result": "passed" },
+        { "name": "persistence across restart, outside-catalog favorite inCatalog:false", "result": "passed" }
+      ],
+      "issues": []
+    },
+    {
+      "id": "A-11",
+      "title": "Request protection",
+      "result": "passed",
+      "checks": [
+        { "name": ">1 MiB JSON rejected (413)", "result": "passed" },
+        { "name": "malformed JSON safe 400", "result": "passed" },
+        { "name": "invalid encoded paths and traversal safe 4xx", "result": "passed" },
+        { "name": "credentials never logged or echoed", "result": "passed" },
+        { "name": "health after the error batch", "result": "passed" }
+      ],
+      "issues": []
+    },
+    {
+      "id": "A-12",
+      "title": "Error containment",
+      "result": "passed",
+      "checks": [
+        { "name": "unknown view/export/path/method 404 with documented bodies", "result": "passed" },
+        { "name": "webhook unknown repository handled", "result": "passed" },
+        { "name": "server stays healthy", "result": "passed" }
+      ],
+      "issues": []
+    },
+    {
+      "id": "A-13",
+      "title": "Determinism at the API",
+      "result": "passed",
+      "checks": [
+        { "name": "contentHash identical across 8081 and fresh 8082", "result": "passed" },
+        { "name": "documents identical except fetchedAt; repeat fetches stable", "result": "passed" },
+        { "name": "demo container restart keeps the hash", "result": "passed" },
+        { "name": "Markdown exports match between instances", "result": "passed" }
+      ],
+      "issues": []
+    },
+    {
+      "id": "A-14",
+      "title": "CLI",
+      "result": "passed",
+      "checks": [
+        { "name": "views --json and human output", "result": "passed" },
+        { "name": "plan -f md|json|mermaid|mmd|dot", "result": "passed" },
+        { "name": "check exit 2 with cycle and dangling warnings", "result": "passed" },
+        { "name": "check --json shape", "result": "passed" },
+        { "name": "exit 1 on bad config and invalid format", "result": "passed" },
+        { "name": "CLI output equals API exports apart from timestamps", "result": "passed" }
+      ],
+      "issues": []
+    }
+  ],
+  "totals": {
+    "planned": 14,
+    "done": 14,
+    "passed": 12,
+    "failed": 2,
+    "blocked": 0,
+    "outOfScope": 0
+  }
+}
