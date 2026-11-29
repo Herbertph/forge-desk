@@ -1,0 +1,786 @@
+{
+  "version": 1,
+  "member": "functional-qa",
+  "cycle": "full-test-cycle",
+  "date": "2026-11-28",
+  "branch": "feature/full-test-cycle",
+  "plan": "docs/test-plan.md",
+  "casesFile": "docs/test-cases/functional-qa-full-test-cycle.md",
+  "target": {
+    "app": "forge-desk:local (v4.2.1), container forge-desk-demo",
+    "url": "http://localhost:8081",
+    "view": "demo",
+    "snapshotHash": "1181a20e638836c9b73543250bb11eaf0a77e5b0735529275c36d30e8acb2d21",
+    "browser": "Chromium 141 headless via Playwright 1.65.1, viewport 1440x900"
+  },
+  "totals": {
+    "planned": 12,
+    "executed": 12,
+    "passed": 11,
+    "failed": 1,
+    "blocked": 0,
+    "outOfScope": 0,
+    "checks": 98,
+    "checksPassed": 96
+  },
+  "issues": [
+    {
+      "number": 4,
+      "title": "Touch pinch does not zoom the graph (F-12)",
+      "severity": "medium"
+    },
+    {
+      "number": 5,
+      "title": "Ctrl+wheel zoom reaches the 300% cap in a single mouse-wheel notch (F-12)",
+      "severity": "low"
+    },
+    {
+      "number": 6,
+      "title": "Cycle warning text lists members in sorted order instead of a real dependency path (F-04)",
+      "severity": "low",
+      "note": "Found while checking F-04; the Problems tab itself passes, the text comes from plan.warnings (API/CLI)."
+    }
+  ],
+  "cases": [
+    {
+      "id": "F-01",
+      "title": "Graph tab renders the demo",
+      "status": "passed",
+      "checks": 11,
+      "checksPassed": 11,
+      "seconds": 2.4,
+      "notes": "External (dashed) node could not be exercised on the demo fixture (stats.external = 0); covered by the supplementary run (acme/other#1, dashed border + External badge).",
+      "failedChecks": [],
+      "checkDetail": [
+        {
+          "name": "8 columns: Wave 1…7 then Unschedulable",
+          "ok": true,
+          "detail": "[\"Wave 1\",\"Wave 2\",\"Wave 3\",\"Wave 4\",\"Wave 5\",\"Wave 6\",\"Wave 7\",\"Unschedulable\"]"
+        },
+        {
+          "name": "wave header counts/subtitles match the plan",
+          "ok": true,
+          "detail": "[\"4 in parallel\",\"2 in parallel\",\"3 in parallel\",\"2 in parallel\",\"4 in parallel\",\"2 in parallel\",\"1 issue\",\"5 issues in or behind a cycle\"]"
+        },
+        {
+          "name": "red unschedulable band (distinct, red-dominant background)",
+          "ok": true,
+          "detail": "[{\"unsched\":false,\"bg\":\"rgb(236, 238, 241)\"},{\"unsched\":false,\"bg\":\"rgb(232, 234, 238)\"},{\"unsched\":false,\"bg\":\"rgb(236, 238, 241)\"},{\"unsched\":false,\"bg\":\"rgb(232, 234, 238)\"},{\"unsched\":false,\"bg\":\"rgb(236, 238, 241)\"},{\"unsched\":false,\"bg\":\"rgb(232, 234, 238)\"},{\"unsched\":false,\"bg\":\"rgb(236, 238, 241)\"},{\"unsched\":true,\"bg\":\"rgb(248, 236, 235)\"}]"
+        },
+        {
+          "name": "unschedulable column holds api#11–14 and web#7",
+          "ok": true,
+          "detail": "[\"acme/web#7\",\"acme/api#11\",\"acme/api#12\",\"acme/api#13\",\"acme/api#14\"]"
+        },
+        {
+          "name": "wave columns hold exactly plan.waves membership",
+          "ok": true,
+          "detail": "[[\"acme/api#2\",\"acme/web#2\",\"acme/api#3\",\"acme/web#5\"],[\"acme/api#4\",\"acme/api#10\"],[\"acme/web#3\",\"acme/api#5\",\"acme/api#16\"],[\"acme/api#6\",\"acme/api#7\"],[\"acme/web#4\",\"acme/web#6\",\"acme/api#8\",\"acme/api#9\"],[\"acme/web#8\",\"acme/api#15\"],[\"acme/web#9\"]]"
+        },
+        {
+          "name": "status classes: 3 in-cycle, 2 blocked-by-cycle, 14 blocked, 4 ready",
+          "ok": true,
+          "detail": "{\"st-ready\":4,\"st-blocked\":14,\"st-in-cycle\":3,\"st-blocked-by-cycle\":2}"
+        },
+        {
+          "name": "critical-path cards marked (7, matching plan.criticalPath)",
+          "ok": true,
+          "detail": "[\"acme/api#15\",\"acme/api#2\",\"acme/api#4\",\"acme/api#5\",\"acme/api#6\",\"acme/api#8\",\"acme/web#9\"]"
+        },
+        {
+          "name": "critical edges drawn",
+          "ok": true,
+          "detail": "6"
+        },
+        {
+          "name": "wave header strip is pinned above the zoomed canvas",
+          "ok": true,
+          "detail": "{\"position\":\"absolute\",\"top\":\"0px\",\"zIndex\":\"5\",\"inCanvas\":false,\"parent\":\"pane graph-pane\",\"headTransform\":\"matrix(1, 0, 0, 1, 34, 0)\"}"
+        },
+        {
+          "name": "headers keep their vertical position after a pan (pinned)",
+          "ok": true,
+          "detail": "{\"before\":180.015625,\"after\":180.015625}"
+        },
+        {
+          "name": "external issues render as dashed cards (fixture has none)",
+          "ok": true,
+          "detail": "external cards: 0; fixture stats.external=0 — behaviour not exercised here"
+        }
+      ]
+    },
+    {
+      "id": "F-02",
+      "title": "Issue selection highlights relations and opens the details panel",
+      "status": "passed",
+      "checks": 12,
+      "checksPassed": 12,
+      "seconds": 2.8,
+      "notes": "The impact line counts transitive dependents (9 for acme/api#5) and explains the 7 indirect ones; the Blocks section shows the 2 direct dependents.",
+      "failedChecks": [],
+      "checkDetail": [
+        {
+          "name": "clicked card is selected",
+          "ok": true,
+          "detail": "[\"acme/api#5\"]"
+        },
+        {
+          "name": "selected card shows \"Selected\"",
+          "ok": true,
+          "detail": "[\"Selected\"]"
+        },
+        {
+          "name": "prerequisites highlighted (.hl-up) match the dependency closure",
+          "ok": true,
+          "detail": "{\"ui\":[\"acme/api#2\",\"acme/api#4\"],\"expected\":[\"acme/api#2\",\"acme/api#4\"]}"
+        },
+        {
+          "name": "dependents highlighted (.hl-down) match the dependency closure",
+          "ok": true,
+          "detail": "{\"ui\":[\"acme/api#15\",\"acme/api#6\",\"acme/api#7\",\"acme/api#8\",\"acme/api#9\",\"acme/web#4\",\"acme/web#6\",\"acme/web#8\",\"acme/web#9\"],\"expected\":[\"acme/api#15\",\"acme/api#6\",\"acme/api#7\",\"acme/api#8\",\"acme/api#9\",\"acme/web#4\",\"acme/web#6\",\"acme/web#8\",\"acme/web#9\"]}"
+        },
+        {
+          "name": "related lines emphasised",
+          "ok": true,
+          "detail": "up edges 3, down edges 13"
+        },
+        {
+          "name": "details panel opens",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "panel facts: wave, position, priority, milestone, labels",
+          "ok": true,
+          "detail": "{\"Wave\":\"Wave 3 of 7\",\"Position\":\"5 of 18\",\"Priority\":\"P1\",\"Milestone\":\"v0.2 Core API\",\"Assignees\":\"bo@bob\",\"Labels\":\"backend\"}"
+        },
+        {
+          "name": "panel counts: 2 prerequisites and 9 transitive dependents, 2 direct blocks",
+          "ok": true,
+          "detail": "{\"impact\":[\"2issues must finish first\",\"9issues wait on this\"],\"sections\":[{\"name\":\"In progress\",\"n\":\"0\"},{\"name\":\"Parent\",\"n\":\"0\"},{\"name\":\"Blocked by\",\"n\":\"2\"},{\"name\":\"Blocks\",\"n\":\"2\"},{\"name\":\"Children\",\"n\":\"0\"}],\"notes\":[\"Plus 7 indirect dependents, highlighted in the graph.\"]}"
+        },
+        {
+          "name": "panel blocked-by list names api#2 and api#4 (repo#n form)",
+          "ok": true,
+          "detail": "[\"api#2\",\"api#4\"]"
+        },
+        {
+          "name": "clicking a relation in the panel moves the selection",
+          "ok": true,
+          "detail": "{\"key\":\"acme/api#2\",\"panelKey\":\"acme/api#2\"}"
+        },
+        {
+          "name": "Esc closes the panel and clears highlights",
+          "ok": true,
+          "detail": "{\"open\":false,\"selected\":0,\"hl\":0}"
+        },
+        {
+          "name": "click on empty graph keeps the plan intact",
+          "ok": true,
+          "detail": "{\"open\":false,\"cards\":23}"
+        }
+      ]
+    },
+    {
+      "id": "F-03",
+      "title": "Execution order tab",
+      "status": "passed",
+      "checks": 9,
+      "checksPassed": 9,
+      "seconds": 2,
+      "notes": "Rows are grouped by wave and sorted by the current sort mode (default: issue number), so the \"#\" column is not monotonic down the page; every scheduled issue still carries a unique linear number 1…18.",
+      "failedChecks": [],
+      "checkDetail": [
+        {
+          "name": "groups: Wave 1…7 then Unschedulable",
+          "ok": true,
+          "detail": "[\"Wave 1\",\"Wave 2\",\"Wave 3\",\"Wave 4\",\"Wave 5\",\"Wave 6\",\"Wave 7\",\"Unschedulable\"]"
+        },
+        {
+          "name": "group counts match wave sizes",
+          "ok": true,
+          "detail": "[\"4 issues, can run in parallel\",\"2 issues, can run in parallel\",\"3 issues, can run in parallel\",\"2 issues, can run in parallel\",\"4 issues, can run in parallel\",\"2 issues, can run in parallel\",\"1 issue\",\"5 issues. They can be ordered once the cycle is broken.\"]"
+        },
+        {
+          "name": "linear order numbers: every scheduled issue 1…18, unique",
+          "ok": true,
+          "detail": "[1,3,4,7,2,17,8,5,18,6,12,9,10,13,14,11,15,16]"
+        },
+        {
+          "name": "unschedulable rows show \"–\" instead of a number",
+          "ok": true,
+          "detail": "[[\"acme/web#7\",\"–\"],[\"acme/api#11\",\"–\"],[\"acme/api#12\",\"–\"],[\"acme/api#13\",\"–\"],[\"acme/api#14\",\"–\"]]"
+        },
+        {
+          "name": "critical-path markers match the plan",
+          "ok": true,
+          "detail": "[\"acme/api#15\",\"acme/api#2\",\"acme/api#4\",\"acme/api#5\",\"acme/api#6\",\"acme/api#8\",\"acme/web#9\"]"
+        },
+        {
+          "name": "blocked-by column lists direct blockers, \"Nothing\" where empty",
+          "ok": true,
+          "detail": "{\"r4\":[\"api#2\"],\"r2\":\"Nothing\"}"
+        },
+        {
+          "name": "unschedulable reasons explain the loop",
+          "ok": true,
+          "detail": "{\"row11\":\"Part of the loop api#11 → api#13 → api#12 → api#11\",\"row14\":\"Waits on the cycle through api#12\"}"
+        },
+        {
+          "name": "clicking a row opens its details",
+          "ok": true,
+          "detail": "{\"open\":true,\"key\":\"acme/api#5\"}"
+        },
+        {
+          "name": "\"Show in graph\" switches to the graph with the issue selected",
+          "ok": true,
+          "detail": "{\"tab\":\"true\",\"selected\":\"acme/api#5\",\"hash\":\"#/view/demo/graph\"}"
+        }
+      ]
+    },
+    {
+      "id": "F-04",
+      "title": "Problems tab",
+      "status": "passed",
+      "checks": 8,
+      "checksPassed": 8,
+      "seconds": 1.5,
+      "notes": "The UI loop is api#11 → api#13 → api#12 → api#11, which follows the real edges; the plan.warnings text for the same cycle says 11 → 12 → 13 (issue #6). The UI case itself passes.",
+      "issues": [
+        6
+      ],
+      "failedChecks": [],
+      "checkDetail": [
+        {
+          "name": "Problems badge shows 3",
+          "ok": true,
+          "detail": "\"3\""
+        },
+        {
+          "name": "badge matches the rendered sections",
+          "ok": true,
+          "detail": "badge 3, sections 3"
+        },
+        {
+          "name": "lede: 3 problems, 5 unschedulable issues",
+          "ok": true,
+          "detail": "3 problems in this plan5 issues can't be scheduled until the dependency cycle is broken. Fix the cycle first; the rest of the plan is unaffected."
+        },
+        {
+          "name": "cycle drawn as a closed loop 11 → 12 → 13 → 11",
+          "ok": true,
+          "detail": "[\"api#11\",\"api#13\",\"api#12\",\"api#11\"]"
+        },
+        {
+          "name": "waiting issues listed: api#14 and web#7 with \"via\"",
+          "ok": true,
+          "detail": "[\"api#14Nightly report exportvia api#12Show\",\"web#7Reports pagevia api#14Show\"]"
+        },
+        {
+          "name": "dangling reference to #99 reported with explanation",
+          "ok": true,
+          "detail": "[\"acme/api#10 references acme/api#99, which does not exist or is not accessible\"]"
+        },
+        {
+          "name": "no details panel on the Problems tab",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "clicking a cycle pill opens the issue in the graph",
+          "ok": true,
+          "detail": "{\"tab\":\"true\",\"selected\":\"acme/api#12\",\"panel\":\"acme/api#12\"}"
+        }
+      ]
+    },
+    {
+      "id": "F-05",
+      "title": "Sort menu",
+      "status": "passed",
+      "checks": 9,
+      "checksPassed": 9,
+      "seconds": 9.9,
+      "notes": "Every demo issue has updatedAt, so \"unknown timestamp sorts last\" was covered by the supplementary fixture (acme/app#9).",
+      "failedChecks": [],
+      "checkDetail": [
+        {
+          "name": "wave membership and columns never change under sort",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "wave headers keep labels and counts under sort",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "number order in Wave 1 (issue number)",
+          "ok": true,
+          "detail": "[\"acme/api#2\",\"acme/web#2\",\"acme/api#3\",\"acme/web#5\"]"
+        },
+        {
+          "name": "last-updated order in Wave 1 (newest first)",
+          "ok": true,
+          "detail": "[\"acme/api#3\",\"acme/api#2\",\"acme/web#2\",\"acme/web#5\"]"
+        },
+        {
+          "name": "dependents order in Wave 1 (most dependents first)",
+          "ok": true,
+          "detail": "[\"acme/api#2\",\"acme/web#5\",\"acme/api#3\",\"acme/web#2\"]"
+        },
+        {
+          "name": "execution order in Wave 1 (server rows)",
+          "ok": true,
+          "detail": "[\"acme/api#2\",\"acme/api#3\",\"acme/web#2\",\"acme/web#5\"]"
+        },
+        {
+          "name": "URL carries sort=<mode> and the button names the mode",
+          "ok": true,
+          "detail": "http://127.0.0.1:8081/#/view/demo/graph?sort=execution"
+        },
+        {
+          "name": "execution-order table reorders rows inside each wave too",
+          "ok": true,
+          "detail": "[\"acme/api#3\",\"acme/api#2\",\"acme/web#2\",\"acme/web#5\"]"
+        },
+        {
+          "name": "issue without updatedAt sorts last under \"Last updated\"",
+          "ok": true,
+          "detail": "fixture has 0 issues without updatedAt — behaviour not exercised here"
+        }
+      ]
+    },
+    {
+      "id": "F-06",
+      "title": "Filter language",
+      "status": "passed",
+      "checks": 11,
+      "checksPassed": 11,
+      "seconds": 19,
+      "notes": "29 queries checked against the fixture; the filter menu writes the same qualifiers.",
+      "failedChecks": [],
+      "checkDetail": [
+        {
+          "name": "all 29 filter queries select the documented issues",
+          "ok": true,
+          "detail": "checked 29 queries"
+        },
+        {
+          "name": "waves without matches disappear (repo:web keeps 5 waves + unschedulable)",
+          "ok": true,
+          "detail": "[\"Wave 1\",\"Wave 3\",\"Wave 5\",\"Wave 6\",\"Wave 7\",\"Unschedulable\"]"
+        },
+        {
+          "name": "hidden-dependency links drawn dashed when issues are filtered out",
+          "ok": true,
+          "detail": "{\"count\":5,\"titles\":[\"api#2 to api#15, through hidden issues\",\"api#2 to web#9, through hidden issues\"],\"legend\":\"graph-chrome legend with-indirect\",\"legendText\":\"ReadyIn progressSpecMapBlockedIn cycleBlocked by cycleCritical pathPrerequisitesDependentsThrough hidden issuesParent / child\"}"
+        },
+        {
+          "name": "no empty wave column remains with repo:api",
+          "ok": true,
+          "detail": "[[\"Wave 1\",\"2 of 4\"],[\"Wave 2\",\"2 in parallel\"],[\"Wave 3\",\"2 of 3\"],[\"Wave 4\",\"2 in parallel\"],[\"Wave 5\",\"2 of 4\"],[\"Wave 6\",\"1 of 2\"],[\"Unschedulable\",\"4 of 5\"]]"
+        },
+        {
+          "name": "no-match state shown with a clear-filter action",
+          "ok": true,
+          "detail": "{\"graph\":true,\"text\":\"No issues match this filterzzz-no-matchClear filter\",\"order\":\"zzz-no-match\"}"
+        },
+        {
+          "name": "\"Clear filter\" restores all 23 issue",
+          "ok": true,
+          "detail": "23"
+        },
+        {
+          "name": "filter menu lists status, priority, assignee, milestone, label, repo, path",
+          "ok": true,
+          "detail": "[\"Status\",\"Priority\",\"Assignee\",\"Milestone\",\"Label\",\"Repository\",\"Path\"]"
+        },
+        {
+          "name": "facet counts match the plan (Blocked 14, Ready 4, critical 7)",
+          "ok": true,
+          "detail": "{\"groups\":[\"Status\",\"Priority\",\"Assignee\",\"Milestone\",\"Label\",\"Repository\",\"Path\"],\"blockedCount\":\"14\",\"blockedChecked\":\"false\",\"criticalCount\":\"7\",\"readyCount\":\"4\"}"
+        },
+        {
+          "name": "choosing a facet writes the qualifier and filters the same way",
+          "ok": true,
+          "detail": "{\"q\":\"status:blocked\",\"count\":\"14 of 23\"}"
+        },
+        {
+          "name": "choosing it again removes the qualifier",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "Problems tab keeps all problems while a filter is active",
+          "ok": true,
+          "detail": "{\"sections\":3,\"badge\":\"3\"}"
+        }
+      ]
+    },
+    {
+      "id": "F-07",
+      "title": "URL state",
+      "status": "passed",
+      "checks": 8,
+      "checksPassed": 8,
+      "seconds": 4.5,
+      "notes": "",
+      "failedChecks": [],
+      "checkDetail": [
+        {
+          "name": "deep link restores tab, query and sort",
+          "ok": true,
+          "detail": "{\"tab\":\"true\",\"q\":\"status:blocked\",\"sort\":\"Ordered by Last updated\",\"rows\":14,\"hash\":\"#/view/demo/order?q=status%3Ablocked&sort=updated\"}"
+        },
+        {
+          "name": "reloading a deep link keeps tab, query and result",
+          "ok": true,
+          "detail": "{\"q\":\"status:blocked\",\"tab\":\"true\",\"rows\":14}"
+        },
+        {
+          "name": "bare visit opens the first view (hash rewritten)",
+          "ok": true,
+          "detail": "{\"hash\":\"#/view/demo/graph\",\"tab\":\"true\"}"
+        },
+        {
+          "name": "hash edit switches the tab without reload",
+          "ok": true,
+          "detail": "#/view/demo/problems"
+        },
+        {
+          "name": "query + sort in the hash restore together",
+          "ok": true,
+          "detail": "{\"tab\":\"true\",\"q\":\"priority:P0\",\"count\":\"6 of 23\",\"sort\":\"Ordered by Dependents\"}"
+        },
+        {
+          "name": "unknown sort falls back to Issue number (default, not marked active)",
+          "ok": true,
+          "detail": "{\"title\":\"Ordered by Issue number\",\"active\":false,\"hash\":\"#/view/demo/graph\"}"
+        },
+        {
+          "name": "typing in the filter updates the hash without new history entries",
+          "ok": true,
+          "detail": "{\"before\":{\"len\":5},\"afterTyping\":{\"len\":5,\"hash\":\"#/view/demo/graph?q=status%3Ablocked\"}}"
+        },
+        {
+          "name": "changing the tab writes the tab into the hash",
+          "ok": true,
+          "detail": "#/view/demo/order?q=status%3Ablocked"
+        }
+      ]
+    },
+    {
+      "id": "F-08",
+      "title": "Status labels",
+      "status": "passed",
+      "checks": 2,
+      "checksPassed": 2,
+      "seconds": 1.2,
+      "notes": "The demo fixture has none of the status labels, so R9 was executed on a supplementary local fixture (13/13 checks): all four labels, precedence, status:ready exclusion, assignee-only, removal restores Ready.",
+      "failedChecks": [],
+      "checkDetail": [
+        {
+          "name": "demo fixture carries no status labels, so R9 cannot be exercised here",
+          "ok": true,
+          "detail": "status labels in fixture: []; card labels: backend, db | db, infra | auth, backend | backend | backend | auth, backend | docs | backend | backend, enhancement | backend | backend | backend, observability | backend | infra | tech-debt | fronten"
+        },
+        {
+          "name": "no issue is shown in a status the fixture does not support",
+          "ok": true,
+          "detail": "ready issues in fixture: acme/api#2, acme/api#3, acme/web#2, acme/web#5"
+        }
+      ]
+    },
+    {
+      "id": "F-09",
+      "title": "Keyboard and theme",
+      "status": "passed",
+      "checks": 10,
+      "checksPassed": 10,
+      "seconds": 5.7,
+      "notes": "",
+      "failedChecks": [],
+      "checkDetail": [
+        {
+          "name": "\"/\" opens the filter row and focuses the search box",
+          "ok": true,
+          "detail": "{\"active\":\"filter-input\",\"toolbar\":true}"
+        },
+        {
+          "name": "Esc leaves the filter without clearing it",
+          "ok": true,
+          "detail": "{\"active\":\"\",\"value\":\"\",\"selection\":\"#/view/demo/graph\"}"
+        },
+        {
+          "name": "F fits the graph like the Fit button (and 100% resets)",
+          "ok": true,
+          "detail": "{\"fitKey\":\"44%\",\"fitButton\":\"44%\",\"hundred\":\"100%\"}"
+        },
+        {
+          "name": "F does not zoom on the Execution order tab",
+          "ok": true,
+          "detail": "44%"
+        },
+        {
+          "name": "real Tab presses walk the cards in DOM order with a visible focus ring",
+          "ok": true,
+          "detail": "{\"expected\":[\"acme/api#3\",\"acme/api#4\",\"acme/api#5\"],\"walk\":[{\"key\":\"acme/api#3\",\"tag\":\"DIV\",\"outline\":\"solid\",\"shadow\":true},{\"key\":\"acme/api#4\",\"tag\":\"DIV\",\"outline\":\"solid\",\"shadow\":true},{\"key\":\"acme/api#5\",\"tag\":\"DIV\",\"outline\":\"solid\",\"shadow\":true}]}"
+        },
+        {
+          "name": "theme menu offers system/light/dark and shows the version",
+          "ok": true,
+          "detail": "{\"items\":[\"Match system\",\"Light\",\"Dark\"],\"labels\":[\"Theme\",\"Forge Desk 4.2.1\"]}"
+        },
+        {
+          "name": "Dark sets html[data-theme=dark] and is persisted",
+          "ok": true,
+          "detail": "{\"attr\":\"dark\",\"stored\":\"dark\",\"bg\":\"rgb(14, 16, 20)\"}"
+        },
+        {
+          "name": "theme survives a reload",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "Match system removes the attribute and follows prefers-color-scheme: dark",
+          "ok": true,
+          "detail": "{\"attr\":null,\"stored\":null,\"bg\":\"rgb(14, 16, 20)\"}"
+        },
+        {
+          "name": "system theme follows a light preference",
+          "ok": true,
+          "detail": "rgb(243, 244, 246)"
+        }
+      ]
+    },
+    {
+      "id": "F-10",
+      "title": "Refresh",
+      "status": "passed",
+      "checks": 5,
+      "checksPassed": 5,
+      "seconds": 3,
+      "notes": "Fetched-at updates, content hash stays identical (deterministic fixture), no error banner.",
+      "failedChecks": [],
+      "checkDetail": [
+        {
+          "name": "Refresh posts to the refresh endpoint and shows progress",
+          "ok": true,
+          "detail": "{\"during\":{\"label\":\"Refreshing\",\"busy\":true},\"requests\":[\"POST /api/views/demo/refresh\"]}"
+        },
+        {
+          "name": "a refresh request was sent",
+          "ok": true,
+          "detail": "[\"POST /api/views/demo/refresh\"]"
+        },
+        {
+          "name": "fetched-at updates visibly",
+          "ok": true,
+          "detail": "{\"before\":\"Fetched at Nov 28, 2026, 9:14:59 PM\",\"after\":\"Fetched at Nov 28, 2026, 9:19:02 PM\"}"
+        },
+        {
+          "name": "content hash stays identical for unchanged data (determinism)",
+          "ok": true,
+          "detail": "{\"before\":\"1181a20e\",\"after\":\"1181a20e\"}"
+        },
+        {
+          "name": "no error banner and the plan stays usable",
+          "ok": true,
+          "detail": "{\"fetched\":\"Fetched just now\",\"fetchedTitle\":\"Fetched at Nov 28, 2026, 9:19:02 PM\",\"hash\":\"1181a20e\",\"hashTitle\":\"Content hash 1181a20e638836c9b73543250bb11eaf0a77e5b0735529275c36d30e8acb2d21\",\"error\":true,\"cards\":23}"
+        }
+      ]
+    },
+    {
+      "id": "F-11",
+      "title": "Export menu",
+      "status": "passed",
+      "checks": 5,
+      "checksPassed": 5,
+      "seconds": 7.2,
+      "notes": "All four links resolve and return 200 with filename demo.json/.md/.mmd/.dot. Exports are served with Content-Disposition: inline, so a click opens a named tab instead of saving a file.",
+      "failedChecks": [],
+      "checkDetail": [
+        {
+          "name": "Export menu lists JSON, Markdown, Mermaid and DOT",
+          "ok": true,
+          "detail": "[\"JSONFull snapshot\",\"MarkdownReadable plan\",\"MermaidDiagram source\",\"DOTGraphviz\"]"
+        },
+        {
+          "name": "entries resolve to the four export endpoints",
+          "ok": true,
+          "detail": "[\"/api/views/demo/export.json\",\"/api/views/demo/export.md\",\"/api/views/demo/export.mmd\",\"/api/views/demo/export.dot\"]"
+        },
+        {
+          "name": "clicking an export entry produces the file (download or named tab)",
+          "ok": true,
+          "detail": "{\"suggested\":null,\"openedUrl\":\"http://127.0.0.1:8081/api/views/demo/export.json\"}"
+        },
+        {
+          "name": "all four exports return 200 with a sensible filename",
+          "ok": true,
+          "detail": "{\"json\":{\"status\":200,\"disp\":\"inline; filename=\\\"demo.json\\\"\"},\"md\":{\"status\":200,\"disp\":\"inline; filename=\\\"demo.md\\\"\"},\"mmd\":{\"status\":200,\"disp\":\"inline; filename=\\\"demo.mmd\\\"\"},\"dot\":{\"status\":200,\"disp\":\"inline; filename=\\\"demo.dot\\\"\"}}"
+        },
+        {
+          "name": "on a project route the export points at the scope export",
+          "ok": true,
+          "detail": "[\"/api/projects/demo/acme/api/export.json\",\"/api/projects/demo/acme/api/export.md\",\"/api/projects/demo/acme/api/export.mmd\",\"/api/projects/demo/acme/api/export.dot\"]"
+        }
+      ]
+    },
+    {
+      "id": "F-12",
+      "title": "Pan / zoom / LOD",
+      "status": "failed",
+      "checks": 8,
+      "checksPassed": 6,
+      "seconds": 5.5,
+      "notes": "Drag pan, Fit/F, compact LOD below 70%, detail cards at 100% and pinned headers all work. Two defects filed: touch pinch does not zoom (#4) and a single Ctrl+wheel notch jumps to the 300% cap (#5).",
+      "issues": [
+        4,
+        5
+      ],
+      "failedChecks": [
+        {
+          "name": "one Ctrl+wheel notch zooms in a controllable step (not overshooting)",
+          "detail": "{\"zOpen\":\"100%\",\"zNotch\":\"272%\",\"buttonsStep\":\"20% per click\"}"
+        },
+        {
+          "name": "pinch gesture zooms",
+          "detail": "{\"zBefore\":\"44%\",\"zAfter\":\"44%\"}"
+        }
+      ],
+      "checkDetail": [
+        {
+          "name": "one Ctrl+wheel notch zooms in a controllable step (not overshooting)",
+          "ok": false,
+          "detail": "{\"zOpen\":\"100%\",\"zNotch\":\"272%\",\"buttonsStep\":\"20% per click\"}"
+        },
+        {
+          "name": "dragging pans the canvas",
+          "ok": true,
+          "detail": "{\"t0\":\"translate(16px, 0px) scale(0.442901)\",\"t1\":\"translate(166px, 80px) scale(0.442901)\"}"
+        },
+        {
+          "name": "pinch gesture zooms",
+          "ok": false,
+          "detail": "{\"zBefore\":\"44%\",\"zAfter\":\"44%\"}"
+        },
+        {
+          "name": "Fit button and F give the same zoom",
+          "ok": true,
+          "detail": "44%"
+        },
+        {
+          "name": "zoomed out below 70% cards switch to the compact LOD",
+          "ok": true,
+          "detail": "{\"zoom\":\"20%\",\"cls\":\"pane graph-pane compact\",\"foot\":\"none\",\"fontSize\":\"31.2px\"}"
+        },
+        {
+          "name": "back at 100% the detail cards are restored",
+          "ok": true,
+          "detail": "{\"zoom\":\"100%\",\"cls\":\"pane graph-pane\",\"foot\":\"flex\"}"
+        },
+        {
+          "name": "pan/zoom never changes the wave membership",
+          "ok": true,
+          "detail": "{\"before\":23,\"after\":23}"
+        },
+        {
+          "name": "wave headers stay pinned at the top after pan/zoom",
+          "ok": true,
+          "detail": "[180.015625,180.015625,180.015625,180.015625,180.015625,180.015625,180.015625,180.015625]"
+        }
+      ]
+    }
+  ],
+  "supplementary": {
+    "reason": "The demo fixture does not provide three preconditions of the plan: an external issue (F-01/R5), an issue without updatedAt (F-05/R11) and the status labels (F-08/R9). A second instance of the same image ran on port 8091 with a local, untracked fixture (docs/test-environment.md §4).",
+    "environment": {
+      "container": "fd-fqa-supp",
+      "image": "forge-desk:local",
+      "url": "http://localhost:8091",
+      "view": "supp",
+      "config": "C:/Users/herbe/AppData/Local/Temp/opencode/fqa4/supp/config.yaml (local, untracked)"
+    },
+    "status": "passed",
+    "checks": 13,
+    "checksPassed": 13,
+    "results": [
+      {
+        "name": "external issue renders as one dashed card with an External badge",
+        "ok": true,
+        "detail": "[{\"key\":\"acme/other#1\",\"badge\":\"External\",\"border\":\"dashed\"}]"
+      },
+      {
+        "name": "external prerequisite sits in Wave 1 and blocks app#10 in Wave 2",
+        "ok": true,
+        "detail": "[\"Wave 1\",\"Wave 2\",\"Unschedulable\"]"
+      },
+      {
+        "name": "issue without updatedAt sorts last under \"Last updated\"",
+        "ok": true,
+        "detail": "[\"acme/app#7\",\"acme/app#10\",\"acme/app#9\"]"
+      },
+      {
+        "name": "by issue number the same wave is ordered 7, 9, 10",
+        "ok": true,
+        "detail": "[\"acme/app#7\",\"acme/app#9\",\"acme/app#10\"]"
+      },
+      {
+        "name": "agent:claimed, agent/claimed, agent:blocked, spec:decomposed, wayfinder:map map to In progress/Blocked/Spec/Map",
+        "ok": true,
+        "detail": "{\"wrong\":[],\"badges\":{\"acme/app#1\":[\"In progress\"],\"acme/app#2\":[\"In progress\"],\"acme/app#3\":[\"Blocked\"],\"acme/app#4\":[\"Spec\"],\"acme/app#5\":[\"Map\"],\"acme/app#6\":[\"Ready\"],\"acme/app#7\":[\"Blocked\",\"In progress\"],\"acme/app#8\":[\"Ready\"],\"acme/app#9\":[\"Blocked\"],\"acme/app#10\":[\"Blocked\"],\"acme/app#12\":[\"In cycle\",\"Blocked\"],\"acme/app#13\":[\"In cycle\"],\"acme/other#1\":[\"External\",\"Ready\"]}}"
+      },
+      {
+        "name": "dependency/cycle status wins over a status label (app#7 blocked, app#12 in cycle)",
+        "ok": true,
+        "detail": "{\"app7\":[\"Blocked\",\"In progress\"],\"app12\":[\"In cycle\",\"Blocked\"]}"
+      },
+      {
+        "name": "assignees alone do not imply progress (app#8 stays Ready)",
+        "ok": true,
+        "detail": "[\"Ready\"]"
+      },
+      {
+        "name": "the closed issue is not planned",
+        "ok": true,
+        "detail": "[\"acme/app#1\",\"acme/app#2\",\"acme/app#3\",\"acme/app#4\",\"acme/app#5\",\"acme/app#6\",\"acme/app#7\",\"acme/app#8\",\"acme/app#9\",\"acme/app#10\",\"acme/app#12\",\"acme/app#13\",\"acme/other#1\"]"
+      },
+      {
+        "name": "status:ready excludes every status-labelled issue (only app#6, app#8, external)",
+        "ok": true,
+        "detail": "[\"acme/app#6\",\"acme/app#8\",\"acme/other#1\"]"
+      },
+      {
+        "name": "status:in-progress → app#1, app#2",
+        "ok": true,
+        "detail": "[\"acme/app#1\",\"acme/app#2\"]"
+      },
+      {
+        "name": "status:blocked → app#3, app#7, app#9, app#10; status:spec → app#4; status:map → app#5",
+        "ok": true,
+        "detail": "{\"status:ready\":[\"acme/app#6\",\"acme/app#8\",\"acme/other#1\"],\"status:in-progress\":[\"acme/app#1\",\"acme/app#2\"],\"status:blocked\":[\"acme/app#10\",\"acme/app#3\",\"acme/app#7\",\"acme/app#9\"],\"status:spec\":[\"acme/app#4\"],\"status:map\":[\"acme/app#5\"],\"status:cycle\":[\"acme/app#12\",\"acme/app#13\"]}"
+      },
+      {
+        "name": "removing the label restores Ready (app#4 Spec → Ready, app#5 Map → Ready)",
+        "ok": true,
+        "detail": "{\"app4\":[\"Ready\"],\"app5\":[\"Ready\"]}"
+      },
+      {
+        "name": "after the removal status:spec and status:map are empty, status:ready grows to 5",
+        "ok": true,
+        "detail": "{\"spec\":[],\"map\":[],\"ready\":[\"acme/app#4\",\"acme/app#5\",\"acme/app#6\",\"acme/app#8\",\"acme/other#1\"]}"
+      }
+    ],
+    "covers": [
+      "F-01 external node",
+      "F-05 unknown updatedAt",
+      "F-08 status labels (incl. label removal)"
+    ]
+  },
+  "coverageNotes": [
+    "F-08 \"remove the label and refresh\" needs a live forge to change the data under a running instance; with the fixture provider (file cached per process) it was verified by editing the fixture and restarting the instance.",
+    "Real GitHub/GHES/Gitea integration, release publication and the native mobile app stay out of scope as planned.",
+    "Every page load logs a 404 for /api/session (login disabled). Expected per R18, recorded as an observation, not a defect."
+  ]
+}

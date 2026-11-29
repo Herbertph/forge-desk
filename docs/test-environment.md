@@ -82,6 +82,30 @@ retry test and one `preferenceRoutes.test.ts` logging test were the flakes).
   `npm ci` (a container `npm ci` through a Windows bind mount installs Linux
   binaries that break host runs).
 
+## 4. Supplementary fixture instance on :8091 (added by functional-qa)
+
+The demo fixture in `test/fixtures/demo.json` has no external issue, no issue
+without `updatedAt` and none of the `agent:*` / `spec:*` / `wayfinder:*`
+labels, so three plan checks (F-01 external node, F-05 unknown update time,
+F-08 status labels) cannot run on :8081. functional-qa runs a **second
+instance of the same image** with a local, untracked fixture instead:
+
+```sh
+# fixture + config live outside the repo (test data only, never committed)
+#   C:/Users/herbe/AppData/Local/Temp/opencode/fqa4/supp/fixture.json
+#   C:/Users/herbe/AppData/Local/Temp/opencode/fqa4/supp/config.yaml
+MSYS_NO_PATHCONV=1 docker run -d --name fd-fqa-supp -p 8091:8080 \
+  -v "C:/Users/herbe/AppData/Local/Temp/opencode/fqa4/supp:/cfg:ro" \
+  -e FD_CONFIG=/cfg/config.yaml forge-desk:local
+```
+
+- URL <http://localhost:8091>, view `#/view/supp/graph` (13 issues, repo
+  `acme/app`, one external prerequisite from `acme/other#1`).
+- The fixture provider caches the file per process: after editing the fixture
+  run `docker restart fd-fqa-supp`, a page refresh is not enough.
+- Restart/stop only if you started it; remove with
+  `docker rm -f fd-fqa-supp`. It is functional-qa's instance, not the demo.
+
 ## Notes
 
 - No database, no data volume for planning: snapshots are in-memory and
