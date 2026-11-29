@@ -1,0 +1,136 @@
+{
+  "version": 1,
+  "member": "mobile-qa",
+  "cycle": "full-test-cycle",
+  "branch": "feature/full-test-cycle",
+  "build": "Forge Desk 4.2.1 (main e8d5f4f), demo container forge-desk-demo, config.demo.yaml",
+  "environment": "http://localhost:8081; headless Chrome via CDP; viewports 1440x900, 1024x768, 430x932, 390x844; light and dark",
+  "executedAt": "2026-11-28",
+  "cases": [
+    {
+      "id": "U-01",
+      "title": "1024px layout versus docs/screenshots/graph-1024.png",
+      "status": "passed",
+      "checks": [
+        { "id": "U-01.no-page-overflow", "status": "passed", "detail": "document.scrollWidth 1024 at 1024x768" },
+        { "id": "U-01.wave-columns", "status": "passed", "detail": "8 column headers: 7 waves plus 'Unschedulable - 5 issues in or behind a cycle'" },
+        { "id": "U-01.unschedulable-column", "status": "passed", "detail": "5 cards in the red band rgb(248,236,235); 4 ready / 14 blocked / 3 in cycle / 2 blocked by cycle" },
+        { "id": "U-01.critical-path", "status": "passed", "detail": "7 cards carry the critical-path marker" },
+        { "id": "U-01.pinned-headers", "status": "passed", "detail": "wave-header y stayed 180 while the canvas panned 240px vertically" }
+      ],
+      "notes": [
+        "graph-1024.png (2026-10-21) predates the 4.2.1 project sidebar, so the comparison is structural, not pixel-exact: issue #10",
+        "the demo fixture has 0 external issues, so dashed external nodes were not exercised"
+      ]
+    },
+    {
+      "id": "U-02",
+      "title": "narrow viewport (430px and 390px): tabs, header, details panel, graph",
+      "status": "failed",
+      "checks": [
+        { "id": "U-02.no-page-overflow-430", "status": "passed", "detail": "document.scrollWidth 430 at 430px" },
+        { "id": "U-02.no-page-overflow-390", "status": "passed", "detail": "document.scrollWidth 390 at 390px" },
+        { "id": "U-02.tabs-430", "status": "passed", "detail": "4 tabs 44px tall, strip 350/457px with overflow-x:auto" },
+        { "id": "U-02.tabs-390", "status": "passed", "detail": "4 tabs 44px tall, strip 310/457px with overflow-x:auto" },
+        { "id": "U-02.tab-strip-fully-visible-430", "status": "failed", "detail": "Problems and Releases outside the visible strip; no scroll affordance" },
+        { "id": "U-02.tab-strip-fully-visible-390", "status": "failed", "detail": "Problems clipped mid-label (badge hidden), Releases entirely outside the visible strip; no scroll affordance" },
+        { "id": "U-02.header-controls-430", "status": "passed", "detail": "Projects 97x32, Refresh 42x32, Export 42x32, Theme 32x32" },
+        { "id": "U-02.header-controls-390", "status": "passed", "detail": "Projects 97x32, Refresh 42x32, Export 42x32, Theme 32x32" },
+        { "id": "U-02.details-panel", "status": "passed", "detail": "panel 414x452 inside the 430px viewport, scrollable, close button present, shows wave/position/priority" },
+        { "id": "U-02.graph-touch-pan", "status": "passed", "detail": "canvas translate(16px,0) -> translate(-164px,0)" },
+        { "id": "U-02.order-table-no-data-loss", "status": "passed", "detail": "order table 396/860px; a touch swipe scrolls it 402px so Status, Assignees, Blocked by and Actions stay reachable" }
+      ],
+      "notes": ["issue #9"]
+    },
+    {
+      "id": "U-03",
+      "title": "dark theme, system preference and theme menu",
+      "status": "passed",
+      "checks": [
+        { "id": "U-03.system-dark", "status": "passed", "detail": "theme=system, body rgb(14,16,20), cards rgb(22,25,32)" },
+        { "id": "U-03.contrast", "status": "passed", "detail": "card title 14.75:1, key/labels 5.69:1, inactive tab 5.69:1, status badge 6.69:1" },
+        { "id": "U-03.theme-menu", "status": "passed", "detail": "Match system / Light / Dark with checked state and 'Forge Desk 4.2.1'" },
+        { "id": "U-03.theme-persist", "status": "passed", "detail": "Light -> data-theme=light, Dark -> data-theme=dark and kept after reload" },
+        { "id": "U-03.views-dark", "status": "passed", "detail": "order, problems and details panel keep dark surfaces (background luminance 0.005-0.010)" }
+      ],
+      "notes": []
+    },
+    {
+      "id": "U-04",
+      "title": "focus states, keyboard traps, slash/Esc/F at 390px",
+      "status": "passed",
+      "checks": [
+        { "id": "U-04.focus-visible", "status": "passed", "detail": "45 focus stops, all with a 2px solid outline" },
+        { "id": "U-04.no-keyboard-trap", "status": "passed", "detail": "focus reached 9 distinct control groups and wrapped back to the start" },
+        { "id": "U-04.slash-focus", "status": "passed", "detail": "/ opened the filter row and focused #filter-input at 390px" },
+        { "id": "U-04.f-fit", "status": "passed", "detail": "F fitted the graph at 390px: 100% -> 20%" },
+        { "id": "U-04.card-keyboard", "status": "passed", "detail": "Enter on a focused card opened the details panel" },
+        { "id": "U-04.esc-and-space", "status": "passed", "detail": "Esc closed the panel, Space reopened it" }
+      ],
+      "notes": ["Esc inside the search field empties the field while the filter stays applied: recorded under U-06 / issue #8"]
+    },
+    {
+      "id": "U-05",
+      "title": "zoom, pinch and pan with touch; Fit",
+      "status": "failed",
+      "checks": [
+        { "id": "U-05.touch-pan", "status": "passed", "detail": "one-finger drag pans the canvas" },
+        { "id": "U-05.pinch-zoom", "status": "failed", "detail": "two-finger spread left the zoom at 100% and panned translate(16px,0) -> translate(111px,0); Input.synthesizePinchGesture behaves the same; .stage sets touch-action:none" },
+        { "id": "U-05.zoom-buttons", "status": "passed", "detail": "the +/- buttons change the zoom in 20% steps" },
+        { "id": "U-05.compact-lod", "status": "passed", "detail": "compact cards below 70%; titles render ~11.9px on screen at 48%" },
+        { "id": "U-05.fit-restores", "status": "passed", "detail": "Fit reset 48% -> 20%; at 430px the 20% minimum zoom leaves 9 of 23 cards outside the stage (limitation, not filed)" }
+      ],
+      "notes": ["issue #4 (filed by functional-qa); duplicate filed as #7"]
+    },
+    {
+      "id": "U-06",
+      "title": "filter + sort + deep link round-trip",
+      "status": "failed",
+      "checks": [
+        { "id": "U-06.filter-applies", "status": "passed", "detail": "status:blocked leaves 14 of 23 cards, match '14 of 23', URL ?q=status%3Ablocked" },
+        { "id": "U-06.deep-link-roundtrip", "status": "passed", "detail": "fresh tab on ?q=status%3Ablocked&sort=updated restores query, 'Ordered by Last updated' and the same 14 issues" },
+        { "id": "U-06.deep-link-toolbar-visible", "status": "failed", "detail": "filtered deep link opens with #sort-filter hidden and aria-expanded=false; query not visible" },
+        { "id": "U-06.esc-keeps-query-visible", "status": "failed", "detail": "Esc empties #filter-input while 14 filtered cards and ?q=status%3Ablocked stay" },
+        { "id": "U-06.facet-menu-parity", "status": "passed", "detail": "clicking the Blocked facet writes status:blocked and updates the URL" },
+        { "id": "U-06.tab-keeps-state", "status": "passed", "detail": "Execution order keeps the query and shows 14 rows" },
+        { "id": "U-06.empty-state", "status": "passed", "detail": "no-match state with 'No issues match this filter ...' and a Clear filter button" }
+      ],
+      "notes": ["issue #8"]
+    },
+    {
+      "id": "U-07",
+      "title": "visual defects versus screenshots",
+      "status": "passed",
+      "checks": [
+        { "id": "U-07.no-clipped-text", "status": "passed", "detail": "0 clipped text nodes at 1440x900" },
+        { "id": "U-07.icon-integrity", "status": "passed", "detail": "25 inline icons, 0 empty or zero-size" },
+        { "id": "U-07.no-overlaps", "status": "passed", "detail": "0 overlapping header controls" },
+        { "id": "U-07.layout-stable", "status": "passed", "detail": "no page overflow, 23 cards, 34 edges, Geist and Geist Mono loaded" }
+      ],
+      "notes": ["docs/screenshots/*.png do not match the 4.2.1 UI: issue #10"]
+    },
+    {
+      "id": "U-08",
+      "title": "mobile-native app",
+      "status": "out-of-scope",
+      "checks": [],
+      "notes": ["no native mobile app exists; only the responsive web UI applies"]
+    }
+  ],
+  "totals": {
+    "planned": 8,
+    "done": 8,
+    "passed": 4,
+    "failed": 3,
+    "blocked": 0,
+    "outOfScope": 1
+  },
+  "checks": { "total": 41, "passed": 36, "failed": 5 },
+  "issues": [
+    { "number": 4, "cases": ["U-05", "F-12"], "title": "Touch pinch does not zoom the graph", "severity": "minor", "state": "open", "filedBy": "functional-qa" },
+    { "number": 7, "cases": ["U-05"], "title": "Pinch-to-zoom pans the dependency graph on touch devices", "severity": "minor", "state": "open", "duplicateOf": 4 },
+    { "number": 8, "cases": ["U-06", "U-04"], "title": "A filter from a shared link or cleared with Esc is not shown in the search field", "severity": "minor", "state": "open" },
+    { "number": 9, "cases": ["U-02"], "title": "At 430px and below the Problems and Releases tabs are clipped by the tab strip", "severity": "minor", "state": "open" },
+    { "number": 10, "cases": ["U-01", "U-07"], "title": "README screenshots show the pre-4.2.1 layout", "severity": "minor", "state": "open", "labels": ["documentation"] }
+  ]
+}
