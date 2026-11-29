@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "member": "qa-manager",
+  "cycle": "full-test-cycle",
+  "date": "2026-11-28",
+  "environmentVerification": {
+    "host": "Windows, Node 22, Docker Desktop 29.0.1",
+    "npmCi": "pass",
+    "typecheck": "pass (exit 0)",
+    "suiteOnWindowsHost": { "tests": 2940, "passed": 2593, "failed": 333, "note": "all failures POSIX-permission semantics; environmental, not defects" },
+    "suiteInLinuxContainer": {
+      "requirementsDiscovered": ["util-linux flock (BusyBox flock breaks 34+ preference tests)", "--init for zombie reaping (ssh group-kill test)"],
+      "tests": 2940,
+      "passed": "2938-2939",
+      "loadFlakes": "0-2 per run, each passing in isolation"
+    },
+    "demoApp": "forge-desk:local on :8081 — /healthz, /api/views, snapshot, export.md, /api/settings all verified"
+  },
+  "finalSuiteVerification": {
+    "command": "bash scripts/qa-container-test.sh",
+    "tests": 2944,
+    "passed": 2940,
+    "failed": 4,
+    "expectedFailuresForOpenIssues": [2, 3, 6, 8],
+    "verifiedIndependentlyByQaManager": true
+  },
+  "issuesReviewed": [2, 3, 4, 5, 6, 7, 8, 9, 10],
+  "severityNormalization": "functional-qa used medium/low, mobile-qa minor; normalized to minor for the results file (all have workarounds or are documentation)",
+  "regressionCases": "R-1..R-6 waived by orchestration (first cycle, nothing to compare); baseline covered by T-2"
+}

@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "environment": "local-demo-container",
+  "recommendation": "GO",
+  "totals": { "total": 38, "passed": 31, "failed": 6, "blocked": 0, "outOfScope": 1 },
+  "severity": { "critical": 0, "major": 0, "minor": 9 }
+}
