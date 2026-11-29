@@ -21,7 +21,7 @@ MSYS_NO_PATHCONV=1 docker run -d --name forge-desk-demo -p 8081:8080 \
 ```
 
 - Image `forge-desk:local` is built from current `main` (`docker build -t
-  forge-desk:local .`); rebuild it after pulling new commits.
+forge-desk:local .`); rebuild it after pulling new commits.
 - URL: <http://localhost:8081> — verified: `/healthz` → `{"status":"ok"}`,
   `/api/views` → demo view, `/` → 200 HTML, `/api/views/demo/snapshot` → plan
   with content hash, `/api/views/demo/export.md` → Markdown export.
@@ -66,6 +66,42 @@ own Dockerfile and CI):
 Baseline with a correct container (2026-11-28): **2938–2939 of 2940 passing;
 0–2 load flakes per full run, each passing in isolation** (`preparation.test.ts`
 retry test and one `preferenceRoutes.test.ts` logging test were the flakes).
+
+### One-command suite run (automation-qa, 2026-11-28)
+
+`bash scripts/qa-container-test.sh [--runs N] [--workers N] [--log-dir DIR]`
+wraps the recipe above: it reuses or creates `fd-test`, installs
+git/openssh-client/util-linux, streams the working tree into the container (no
+Git Bash path rewriting), runs `npm ci` + `npm test`, and writes one log per
+run (default `%TEMP%/forge-desk-qa`). Verified on `feature/full-test-cycle` at
+`cfcf31d`.
+
+**Worker cap matters on this host.** With Vitest's default worker count (one
+per CPU, 11 here) three full runs produced 26, 31 and 12 timeout failures
+(52 distinct tests, 9 files each time; every test that failed more than once
+passed when re-run alone). With `--maxWorkers=2` the same tree passes
+**2940/2940 in 87–125 s**, twice measured. The script therefore defaults to
+`--workers 2`; use `--workers auto` only to reproduce the old behaviour.
+
+After automation-qa's T-3 commit the suite is 2944 tests: 2940 pass and four
+regression tests fail **by design** against open issues #2, #3, #6 and #8. R-1
+should expect exactly those four failures and no others.
+
+### Browser regressions in the container
+
+The `scripts/check-*.mjs` browser jobs need Chromium plus a built `dist/`:
+
+```sh
+docker exec fd-test sh -c 'apk add --no-cache chromium'
+docker exec fd-test sh -c 'cd /workspace && npm run build'
+MSYS_NO_PATHCONV=1 docker exec -e CHROME_BIN=/usr/bin/chromium-browser \
+  -e BROWSER_EVIDENCE_DIR=/tmp/evidence fd-test \
+  sh -c 'cd /workspace && node scripts/check-navigation-browser.mjs'
+```
+
+`MSYS_NO_PATHCONV=1` is required, otherwise Git Bash rewrites the
+`CHROME_BIN=/usr/bin/...` value to a Windows path. All four checks passed on
+2026-11-28 (scope heading 18/18, navigation, preferences, refresh).
 
 ## 3. Host-side commands (Windows, `npm ci` done)
 

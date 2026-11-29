@@ -299,6 +299,14 @@ describe('errors', () => {
     expect(res.statusCode).toBe(404);
     expect(res.json()).toEqual({ error: 'Not found' });
   });
+
+  // Regression for issue #3: Fastify rejected the URL before the no-store hook ran.
+  it('keeps Cache-Control: no-store when the URL cannot be percent-decoded', async () => {
+    const { app } = setup();
+    const res = await app.inject('/api/views/%zz/snapshot');
+    expect(res.statusCode).toBe(400);
+    expect(res.headers['cache-control']).toBe('no-store');
+  });
 });
 
 describe('basic auth', () => {
@@ -969,6 +977,23 @@ describe('webhooks', () => {
       headers: { 'content-type': 'application/x-www-form-urlencoded' },
     });
     expect(form.statusCode).toBe(415);
+  });
+
+  // Regression for issue #2: Fastify's built-in text/plain parser accepted the
+  // body and the signed webhook was processed instead of answering 415.
+  it('rejects a signed text/plain body with 415 and invalidates nothing', async () => {
+    const { app, providers } = hooked();
+    await app.inject('/api/views/demo/snapshot');
+    const provider = providers[0] as FakeProvider;
+    const calls = provider.list;
+    const body = payload();
+    const res = await post(app, '/api/webhooks/github', body, {
+      'content-type': 'text/plain',
+      'x-hub-signature-256': `sha256=${hmac(body)}`,
+    });
+    expect(res.statusCode).toBe(415);
+    await app.inject('/api/views/demo/snapshot');
+    expect(provider.list).toBe(calls);
   });
 
   it('does not change how the other routes parse JSON', async () => {

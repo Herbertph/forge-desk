@@ -141,7 +141,7 @@ const project: RouteScope = { kind: 'project', source: 'gh /?#', owner: 'own er'
 const source: RouteScope = { kind: 'source', source: 'forge /?#' };
 const formats = ['json', 'md', 'mmd', 'dot'];
 
-function headerWith(extra: Partial<AppState> = {}) {
+function headerWith(extra: Partial<AppState> = {}, firstPrev?: AppState) {
   const state: AppState = {
     ...INITIAL_STATE,
     views,
@@ -163,7 +163,7 @@ function headerWith(extra: Partial<AppState> = {}) {
   };
   const header = createHeader({ store, actions });
   store.subscribe(header.update);
-  header.update(state, INITIAL_STATE);
+  header.update(state, firstPrev ?? INITIAL_STATE);
   const el = header.el as unknown as FakeElement;
   const find = (pred: (el: FakeElement) => boolean): FakeElement => {
     const element = descendants(el, pred)[0];
@@ -346,6 +346,19 @@ describe('header export destination and named-view controls', () => {
       expect(h.toolbar.hidden).toBe(false);
       expect(toggle.classList.contains('active')).toBe(true);
     }
+  });
+
+  // Regression for issue #8: on a deep link the first render already carries q,
+  // so the "q changed" check never opened the row.
+  it('shows a filter that arrives with the first deep-linked state', () => {
+    const route = { ...DEFAULT_ROUTE, viewId: views[0]!.id, q: 'status:blocked' };
+    const previous: AppState = { ...INITIAL_STATE, views, route, loadedViewId: views[0]!.id };
+    const h = headerWith({ route }, previous);
+    const toggle = descendants(h.tabbar, (e) => e.classList.contains('toolbar-toggle'))[0]!;
+    expect(h.toolbar.hidden).toBe(false);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    const input = descendants(h.toolbar, (e) => e.getAttribute('id') === 'filter-input')[0]!;
+    expect(input.value).toBe('status:blocked');
   });
 
   it('integrates config titles across sidebar views, scope heading, unified tabs, and release routes', () => {

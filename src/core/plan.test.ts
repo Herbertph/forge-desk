@@ -371,6 +371,31 @@ describe('buildPlan', () => {
     expect(plan.warnings.filter((w) => w.code === 'blocked-by-cycle')).toHaveLength(1);
   });
 
+  // Regression for issue #6: the message joined cycle members in sorted key order,
+  // which is not a walk of the dependency edges.
+  it('names cycle members in dependency-loop order, not sorted key order', () => {
+    // 1 → 3 → 2 → 1: the sorted order 1 → 2 → 3 is not a path through the edges.
+    const plan = buildPlan(
+      input([K(1), K(2), K(3)], [edge(K(1), K(3)), edge(K(3), K(2)), edge(K(2), K(1))]),
+    );
+    const warning = plan.warnings.find((w) => w.code === 'cycle')!;
+    const members = warning.message.replace(/^Dependency cycle: /, '').split(' → ');
+    expect(new Set(members)).toEqual(new Set([K(1), K(2), K(3)]));
+    for (let i = 0; i < members.length - 1; i++) {
+      const from = members[i]!;
+      const to = members[i + 1]!;
+      expect(
+        plan.edges.some((e) => e.from === from && e.to === to),
+        `${from} → ${to} is not a dependency edge`,
+      ).toBe(true);
+    }
+    const last = members[members.length - 1]!;
+    expect(
+      last === members[0] || plan.edges.some((e) => e.from === last && e.to === members[0]),
+      `${last} does not close the loop back to ${members[0]}`,
+    ).toBe(true);
+  });
+
   it('reports several cycles sorted by first element', () => {
     const plan = buildPlan(
       input(

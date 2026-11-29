@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "planned": 4,
+  "done": 4,
+  "passed": 4,
+  "failed": 0,
+  "blocked": 0,
+  "label": "Suite infra, flake hunt, browser checks"
+}

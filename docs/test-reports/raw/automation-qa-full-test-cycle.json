@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "member": "automation-qa",
+  "cycle": "full-test-cycle",
+  "slug": "full-test-cycle",
+  "product": { "name": "forge-desk", "version": "4.2.1" },
+  "branch": "feature/full-test-cycle",
+  "head": "cfcf31d",
+  "date": "2026-11-28",
+  "environment": {
+    "demoApp": "http://localhost:8081 (container forge-desk-demo, healthy, /healthz ok)",
+    "suiteContainer": "fd-test (node:22-alpine, --init, git + openssh-client + util-linux; chromium 158.0.8127.36 added for the browser checks)",
+    "host": "Windows, Docker Desktop engine 29.0.1, 12 logical CPUs visible in the VM",
+    "loadNote": "functional-qa, api-qa and mobile-qa were active on the same host while the default-parallelism runs were measured"
+  },
+  "cases": [
+    {
+      "id": "T-1",
+      "status": "passed",
+      "summary": "Codified the Linux suite recipe as scripts/qa-container-test.sh (reuses/creates fd-test, installs packages, streams the working tree, npm ci + npm test, per-run logs).",
+      "evidence": [
+        "scripts/qa-container-test.sh",
+        "suite-run-1-20261128-212800.log (2940/2940 passed, 95.25 s, --maxWorkers=2 default)"
+      ]
+    },
+    {
+      "id": "T-2",
+      "status": "passed",
+      "summary": "Three full suite runs with Vitest's default worker count produced 26, 31 and 12 timeout failures (52 distinct tests, 9 files per run). 13 tests failed in more than one run; all 13 passed when re-run alone. Root cause is host-side parallelism, not product logic: --maxWorkers=2 passed 2940/2940 in 87-125 s.",
+      "defaultParallelRuns": [
+        {
+          "run": 1,
+          "tests": 2940,
+          "passed": 2914,
+          "failed": 26,
+          "durationSeconds": 293.2,
+          "log": "suite-run-1-20261128-210213.log"
+        },
+        {
+          "run": 2,
+          "tests": 2940,
+          "passed": 2909,
+          "failed": 31,
+          "durationSeconds": 202.85,
+          "log": "suite-run-1-20261128-211723.log"
+        },
+        {
+          "run": 3,
+          "tests": 2940,
+          "passed": 2928,
+          "failed": 12,
+          "durationSeconds": 125.53,
+          "log": "suite-run-2-20261128-211723.log"
+        }
+      ],
+      "distinctFlakyTests": 52,
+      "repeatedFailures": [
+        "src/server/preferenceRoutes.test.ts > preference HTTP routes > does not log credentials in request URLs, headers or malformed JSON errors",
+        "src/release/preparation.test.ts > tracked release preparation > prepares immutable first/later plans (baseline=false)",
+        "src/release/preparation.test.ts > release publication through HTTP > prepares, publishes once despite duplicate/lost-response retries, and reads the durable receipt",
+        "src/release/preparation.test.ts > release publication through HTTP > keeps runtime blockers and failed finalization in accepted jobs and honest receipts",
+        "src/release/preparation.test.ts > tracked release preparation > deduplicates requests and restores frozen plans across restarts",
+        "src/release/preparation.test.ts > release publication through HTTP > never starts an existing queued approval on retry and reconciles uncertain work read-only",
+        "src/release/preparation.test.ts > release publication through HTTP > does not execute when durable approval persistence fails",
+        "src/release/metadata.test.ts > release version derivation > derives v0.1.0 with the exact committed notes for a first release",
+        "src/release/metadata.test.ts > release notes derivation > rejects notes that cannot be published exactly as committed",
+        "src/release/forgeClient.test.ts > non-retrying release creation > sends one fixed stable request through real HTTP after success",
+        "src/release/checkout.test.ts > release candidate fetch > selects the verified remote default-branch head with hardened ssh options",
+        "src/release/checkout.test.ts > release candidate fetch > never reaches the remote when identity, origin or branch disagree",
+        "src/providers/gitea.test.ts > listOpenIssues: listing > stops after 1000 pages instead of looping forever"
+      ],
+      "isolatedRetest": "13 of 13 repeated failures passed when run alone in the same container",
+      "stableRecipe": {
+        "maxWorkers": 2,
+        "result": "2940/2940 passed",
+        "measuredRuns": [
+          { "durationSeconds": 86.84, "log": "suite-maxworkers-2.log" },
+          { "durationSeconds": 95.25, "log": "suite-run-1-20261128-212800.log" }
+        ]
+      }
+    },
+    {
+      "id": "T-3",
+      "status": "passed",
+      "summary": "Added four regression tests for defects filed by F/A/U cases. They assert the documented behaviour and fail by design while the corresponding issues are open; no product code was changed.",
+      "tests": [
+        {
+          "test": "src/core/plan.test.ts > buildPlan > names cycle members in dependency-loop order, not sorted key order",
+          "issue": 6,
+          "expectedFailure": "o/r#1 → o/r#2 is not a dependency edge"
+        },
+        {
+          "test": "src/server/app.test.ts > errors > keeps Cache-Control: no-store when the URL cannot be percent-decoded",
+          "issue": 3,
+          "expectedFailure": "expected undefined to be 'no-store'"
+        },
+        {
+          "test": "src/server/app.test.ts > webhooks > rejects a signed text/plain body with 415 and invalidates nothing",
+          "issue": 2,
+          "expectedFailure": "expected 202 to be 415"
+        },
+        {
+          "test": "web/src/views/header.test.ts > header export destination and named-view controls > shows a filter that arrives with the first deep-linked state",
+          "issue": 8,
+          "expectedFailure": "toolbar stays hidden on a deep-linked query (expected true to be false)"
+        }
+      ],
+      "notCodified": [
+        {
+          "issue": 4,
+          "reason": "touch pinch is browser/CDP gesture behaviour; needs new automation in scripts/check-*.mjs"
+        },
+        { "issue": 5, "reason": "Ctrl+wheel zoom step is browser/CDP gesture behaviour" },
+        { "issue": 7, "reason": "duplicate of the pinch defect, browser/CDP gesture behaviour" },
+        {
+          "issue": 9,
+          "reason": "430 px tab-strip layout is covered by browser layout checks, not Vitest"
+        },
+        { "issue": 10, "reason": "documentation screenshots; not test-code addressable" }
+      ]
+    },
+    {
+      "id": "T-4",
+      "status": "passed",
+      "summary": "Ran the four CI browser regressions in the Linux container against a fresh build; all exited 0.",
+      "checks": {
+        "check-scope-heading-layout.mjs": 18,
+        "check-navigation-browser.mjs": 29,
+        "check-preferences-browser.mjs": 21,
+        "check-refresh-browser.mjs": 35
+      },
+      "evidence": [
+        "%TEMP%/forge-desk-qa/browser/{scope,nav,prefs,refresh}.log",
+        "%TEMP%/forge-desk-qa/browser/build.log"
+      ]
+    }
+  ],
+  "suiteAfterRegressionTests": {
+    "tests": 2944,
+    "passed": 2940,
+    "failed": 4,
+    "expectedFailuresForOpenIssues": [2, 3, 6, 8],
+    "log": "suite-run-1-20261128-213030.log"
+  },
+  "issues": {
+    "codified": [2, 3, 6, 8],
+    "browserOnly": [4, 5, 7, 9],
+    "documentation": [10],
+    "filedBy": "functional-qa, api-qa, mobile-qa"
+  },
+  "totals": { "total": 4, "passed": 4, "failed": 0, "blocked": 0 }
+}
