@@ -73,6 +73,11 @@ retry test and one `preferenceRoutes.test.ts` logging test were the flakes).
 - `npm run build` — for building `dist/` locally when needed.
 - `npm test` — **do not trust on Windows**: see §2 (POSIX failures are
   environmental, not defects).
+- `npm run format:check` — **do not trust on Windows either**: this machine
+  has `core.autocrlf=true`, so files check out with CRLF and Prettier's
+  default `endOfLine: "lf"` flags every file (234 files). Run format check
+  inside the Linux container (§2), where the checkout is LF (verified
+  equivalent to CI there).
 - Restore host `node_modules` after any bind-mounted container run:
   `npm ci` (a container `npm ci` through a Windows bind mount installs Linux
   binaries that break host runs).
