@@ -348,5 +348,14 @@ the Vitest container. For this pass I additionally ran, from
   source pointing at a small local mock forge (`mock-gitea.mjs`, host port
   8090) used for A-06 admission and A-07 pacing.
 
-All ports are distinct from 8080 (unrelated process) and 4646 (Unflaky). The
-demo app and the Vitest container were left running.
+All ports are distinct from 8080 (unrelated process) and 4646 (Unflaky). These
+five extra containers and the mock forge were removed after the pass; the demo
+app (8081) and the Vitest container were left running. To retest issue #2 or
+#3, restart the demo app as documented and start the auth instance with:
+
+```sh
+MSYS_NO_PATHCONV=1 docker run -d --name fd-api-auth -p 8082:8080 \
+  -e FD_CONFIG=/app/config.demo.yaml \
+  -e FD_BASIC_AUTH=admin:<local-test-password> \
+  -e FD_WEBHOOK_SECRET=<local-test-secret> forge-desk:local
+```
